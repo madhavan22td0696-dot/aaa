@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>ImageOptimizer</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- App Styles -->
+    <link rel="stylesheet" href="styles/clean.css">
+
+
+
+    <!-- Image Compression Library -->
+    <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
+</head>
+<body style="background: linear-gradient(to bottom right, #eff6ff, #eef2ff, #f5f3ff);">
+
+    <div id="root"></div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JavaScript -->
+    <script type="module" src="app.js"></script>
+
+    <!-- Quality Analysis Modal -->
+    <div class="modal fade" id="qualityAnalysisModal" tabindex="-1" aria-labelledby="qualityAnalysisModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-fullscreen">
+        <div class="modal-content" style="background-color: #f8f9fa;">
+          <!-- Single Modal Header for All Devices -->
+          <div class="modal-header border-0" style="background: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; width: 100%; position: relative;">
+            <div style="display: flex; align-items: center; flex: 1; min-width: 0;">
+              <i class="bi bi-file-image me-2" style="color: #3b82f6; flex-shrink: 0; font-size: 1.2rem;"></i>
+              <span id="modalFileTitle" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; font-size: 1.1rem; color: #1f2937;">Image Comparison</span>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="position: absolute; top: 50%; right: 20px; transform: translateY(-50%); padding: 0.5rem; font-size: 1.2rem; background: none; border: none; opacity: 0.8; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; transition: opacity 0.2s ease; z-index: 1001;">×</button>
+          </div>
+
+          <div class="modal-body" style="padding: 0; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;">
+            <div class="container-fluid" style="padding: 10px; background: #f8f9fa; min-height: 100%;">
+              <!-- Desktop Layout -->
+              <div class="d-none d-md-flex justify-content-between align-items-center mb-3" style="padding: 12px 20px; background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                <!-- Left: Segmented View Mode Control -->
+                <div class="segmented-control">
+                  <input type="radio" class="btn-check" name="viewMode" id="splitView" value="split" checked>
+                  <label class="btn" for="splitView">Split View</label>
+
+                  <input type="radio" class="btn-check" name="viewMode" id="originalView" value="original">
+                  <label class="btn" for="originalView">Original</label>
+
+                  <input type="radio" class="btn-check" name="viewMode" id="compressedView" value="compressed">
+                  <label class="btn" for="compressedView">Compressed</label>
+                </div>
+
+                <!-- Right: Centered Zoom Controls -->
+                <div class="d-flex flex-column align-items-center gap-2">
+                  <!-- Zoom Buttons Row -->
+                  <div class="d-flex gap-2">
+                    <button class="zoom-square-btn" id="zoomOut" title="Zoom Out" style="width: 40px; height: 40px; border-radius: 8px; border: 1px solid #e5e7eb; background: white; color: #6b7280; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 500; transition: all 0.2s ease; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);">
+                      <i class="bi bi-dash"></i>
+                    </button>
+                    <button class="zoom-square-btn" id="zoomReset" title="Reset Zoom" style="width: 40px; height: 40px; border-radius: 8px; border: 1px solid #e5e7eb; background: white; color: #6b7280; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 500; transition: all 0.2s ease; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);">
+                      <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                    <button class="zoom-square-btn" id="zoomIn" title="Zoom In" style="width: 40px; height: 40px; border-radius: 8px; border: 1px solid #e5e7eb; background: white; color: #6b7280; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 500; transition: all 0.2s ease; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);">
+                      <i class="bi bi-plus"></i>
+                    </button>
+                  </div>
+                  
+                  <!-- Zoom Level Indicator - Pill Shaped -->
+                  <div class="zoom-level-pill" id="zoomLevel" style="background: #f8f9fa; border: 1px solid #e5e7eb; border-radius: 20px; padding: 8px 16px; font-size: 14px; font-weight: 600; color: #374151; min-width: 60px; text-align: center;">100%</div>
+                </div>
+              </div>
+
+              <!-- Mobile Layout -->
+              <div class="d-block d-md-none">
+                <!-- Mobile View Mode Buttons - Segmented Control -->
+                <div class="d-flex gap-1 mb-3" style="padding: 0 15px;">
+                  <div class="segmented-control" style="width: 100%;">
+                    <input type="radio" class="btn-check" name="viewModeMobile" id="splitViewMobile" value="split" checked>
+                    <label class="btn" for="splitViewMobile" style="flex: 1; text-align: center;">Split View</label>
+
+                    <input type="radio" class="btn-check" name="viewModeMobile" id="originalViewMobile" value="original">
+                    <label class="btn" for="originalViewMobile" style="flex: 1; text-align: center;">Original</label>
+
+                    <input type="radio" class="btn-check" name="viewModeMobile" id="compressedViewMobile" value="compressed">
+                    <label class="btn" for="compressedViewMobile" style="flex: 1; text-align: center;">Compressed</label>
+                  </div>
+                </div>
+
+                <!-- Mobile Centered Zoom Controls -->
+                <div class="d-flex flex-column align-items-center gap-3 mb-3" style="padding: 16px; background: white; border-radius: 12px; margin: 0 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                  <!-- Zoom Buttons Row -->
+                  <div class="d-flex gap-3 w-100">
+                    <button class="zoom-square-btn flex-fill" id="zoomOutMobile" title="Zoom Out" style="height: 40px; border-radius: 8px; border: 1px solid #e5e7eb; background: white; color: #6b7280; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 500; transition: all 0.2s ease; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);">
+                      <i class="bi bi-dash"></i>
+                    </button>
+                    <button class="zoom-square-btn flex-fill" id="zoomResetMobile" title="Reset Zoom" style="height: 40px; border-radius: 8px; border: 1px solid #e5e7eb; background: white; color: #6b7280; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 500; transition: all 0.2s ease; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);">
+                      <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                    <button class="zoom-square-btn flex-fill" id="zoomInMobile" title="Zoom In" style="height: 40px; border-radius: 8px; border: 1px solid #e5e7eb; background: white; color: #6b7280; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 500; transition: all 0.2s ease; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);">
+                      <i class="bi bi-plus"></i>
+                    </button>
+                  </div>
+                  
+                  <!-- Zoom Level Indicator - Pill Shaped -->
+                  <div class="zoom-level-pill" id="zoomLevelMobile" style="background: #f8f9fa; border: 1px solid #e5e7eb; border-radius: 20px; padding: 10px 16px; font-size: 14px; font-weight: 600; color: #374151; min-width: 60px; text-align: center; align-self: center;">100%</div>
+                </div>
+              </div>
+
+              <!-- Image Container -->
+              <div class="split-view-container position-relative" style="background: white; border-radius: 12px; width: 100%; height: calc(100vh - 280px); min-height: 350px; display: flex; align-items: center; justify-content: center; overflow: visible; margin-bottom: 15px;">
+                <img id="originalImage" style="user-select: none; max-width: 90%; max-height: 90%; width: auto; height: auto; object-fit: contain; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);" src="#" alt="Original" draggable="false">
+                <img id="compressedImage" style="z-index: 2; clip-path: inset(0 50% 0 0); user-select: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); max-width: 90%; max-height: 90%; width: auto; height: auto; object-fit: contain;" src="#" alt="Compressed" draggable="false">
+
+                <!-- Split Labels - Only shown in split view -->
+                <div class="view-label view-label-original" id="originalLabel" style="position: absolute; top: 20px; left: 20px; background: rgba(59, 130, 246, 0.9); color: white; padding: 8px 16px; border-radius: 6px; font-size: 12px; font-weight: 600; z-index: 100; display: block;">Original</div>
+                <div class="view-label view-label-compressed" id="compressedLabel" style="position: absolute; top: 20px; right: 20px; background: rgba(34, 197, 94, 0.9); color: white; padding: 8px 16px; border-radius: 6px; font-size: 12px; font-weight: 600; z-index: 100; display: block;">Compressed</div>
+
+                <div id="splitSlider" class="split-slider-enhanced position-absolute" style="left: 50%; top: 0; bottom: 0; z-index: 10; width: 4px; background: #4f7cff; border-radius: 2px; cursor: ew-resize; display: block;">
+                  <div class="split-handle" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 20px; height: 20px; background: white; border: 3px solid #4f7cff; border-radius: 50%; cursor: ew-resize;"></div>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="d-flex justify-content-center" style="background: white; border-top: 1px solid #e5e7eb; border-radius: 0 0 12px 12px; padding: 20px 24px 24px 24px;"></div>
+                <button type="button" class="btn btn-success" id="downloadCompressedBtn" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); border: none; color: white; font-weight: 700; font-size: 18px; padding: 18px 36px; border-radius: 12px; min-width: 280px; display: flex; align-items: center; justify-content: center; gap: 12px; box-shadow: 0 6px 20px rgba(22, 163, 74, 0.3); transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 0.5px;">
+                  <i class="bi bi-download" style="font-size: 20px;"></i>
+                  Download Compressed Image
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</body>
+</html>

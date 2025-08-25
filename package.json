@@ -1,0 +1,37 @@
+{
+  "name": "imageoptimizer",
+  "version": "1.0.0",
+  "description": "A client-side image compression tool that respects your privacy",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "echo 'No build step required - static files only'",
+    "test": "echo 'No tests specified'",
+    "lint": "echo 'No linting configured'"
+  },
+  "keywords": [
+    "image-compression",
+    "webp",
+    "jpeg",
+    "png",
+    "client-side",
+    "privacy",
+    "optimization"
+  ],
+  "author": "ImageOptimizer Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "."
+  },
+  "bugs": {
+    "url": "."
+  },
+  "homepage": "."
+}
